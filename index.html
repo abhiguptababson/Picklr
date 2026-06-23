@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"/>
+<meta name="robots" content="noindex, nofollow"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>The Picklr — Multi-Club Player Insights</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#0d1117;--panel:#161b22;--panel2:#1c2330;--ink:#e6edf3;--mut:#8b97a7;--line:#283142;--green:#3fb950;--lime:#7ee787;--yellow:#e3b341;--orange:#f0883e;--red:#f85149;--blue:#58a6ff;--purple:#bc8cff;--teal:#39c5cf;}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;line-height:1.5;padding:26px 22px 60px}
+.wrap{max-width:1200px;margin:0 auto}
+header{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:20px}
+h1{font-size:24px;font-weight:700;letter-spacing:-.3px}h1 span{color:var(--green)}
+.sub{color:var(--mut);font-size:13px;margin-top:4px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 6px}
+.tab{background:var(--panel);border:1px solid var(--line);color:var(--mut);padding:9px 18px;border-radius:9px;font-size:13.5px;font-weight:600;cursor:pointer;transition:.15s}
+.tab:hover{border-color:#3a4760;color:var(--ink)}
+.tab.active{background:var(--green);border-color:var(--green);color:#06210e}
+h2{font-size:15px;font-weight:650;margin:32px 0 14px;display:flex;align-items:center;gap:9px}
+h2::before{content:"";width:4px;height:16px;background:var(--green);border-radius:2px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:15px 16px}
+.kpi .v{font-size:25px;font-weight:700;letter-spacing:-.5px}
+.kpi .l{font-size:11px;color:var(--mut);margin-top:3px;text-transform:uppercase;letter-spacing:.4px}
+.kpi .d{font-size:11.5px;margin-top:6px}
+.up{color:var(--green)}.down{color:var(--red)}.warn{color:var(--yellow)}
+.grid{display:grid;gap:16px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:1.25fr 1fr}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+.card h3{font-size:13.5px;font-weight:600;margin-bottom:3px}.card .ch{font-size:11.5px;color:var(--mut);margin-bottom:14px}
+.cwrap{position:relative;height:280px}.cwrap.sm{height:240px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;color:var(--mut);font-weight:500;font-size:11px;text-transform:uppercase;letter-spacing:.4px;padding:7px 8px;border-bottom:1px solid var(--line)}
+td{padding:8px;border-bottom:1px solid #1f2630}tr:last-child td{border-bottom:none}
+.tag{font-size:10.5px;padding:2px 8px;border-radius:20px;font-weight:600}
+.tag.m{background:rgba(63,185,80,.15);color:var(--lime)}.tag.n{background:rgba(139,151,167,.15);color:var(--mut)}
+.tag.club{background:rgba(88,166,255,.15);color:var(--blue)}
+.bar{font-variant-numeric:tabular-nums;font-weight:600}
+.insight{background:linear-gradient(135deg,var(--panel2),var(--panel));border:1px solid var(--line);border-left:3px solid var(--green);border-radius:10px;padding:13px 16px;margin-bottom:11px}
+.insight b{color:var(--lime)}.insight.r{border-left-color:var(--red)}.insight.r b{color:var(--red)}.insight.y{border-left-color:var(--yellow)}.insight.y b{color:var(--yellow)}.insight .t{font-size:13.5px}
+.note{font-size:12px;color:var(--mut);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-top:10px}.note b{color:var(--ink)}
+footer{margin-top:40px;color:var(--mut);font-size:11.5px;text-align:center;border-top:1px solid var(--line);padding-top:18px}
+.hide{display:none}
+@media(max-width:760px){.g2,.g3{grid-template-columns:1fr}h1{font-size:20px}}
+</style></head><body><div class="wrap">
+<header>
+<h1>The <span>Picklr</span> — Multi-Club Player Insights</h1>
+<div class="sub">Burlington &middot; Danvers &middot; Westbrook &nbsp;|&nbsp; generated June 23, 2026 &nbsp;|&nbsp; <span id="scope">network view</span></div>
+<div class="tabs" id="tabs"></div>
+</header>
+
+<div class="kpis" id="kpis"></div>
+
+<!-- COMPARISON (only on All Clubs) -->
+<div id="compSection">
+<h2>All-Clubs Comparison</h2>
+<div class="insight r"><div class="t"><b>40% of players belong to more than one club.</b> Across 23,070 unique players, 9,298 appear at multiple locations and 4,853 are in all three — each club&rsquo;s export shares a large common roster, so network totals below count unique people, not summed club rows.</div></div>
+<div class="card" style="margin-bottom:16px"><h3>Club scorecard</h3><div class="ch">Side-by-side on the metrics that matter</div>
+<table id="scoretbl"><thead><tr><th>Club</th><th style="text-align:right">Players</th><th style="text-align:right">Members</th><th style="text-align:right">Active 30d</th><th style="text-align:right">Active rate</th><th style="text-align:right">0-visit members</th><th style="text-align:right">Warm leads</th><th style="text-align:right">Lifetime visits</th></tr></thead><tbody></tbody></table></div>
+<div class="grid g2">
+<div class="card"><h3>Member active rate</h3><div class="ch">% of members who visited in last 30 days</div><div class="cwrap sm"><canvas id="cmpActive"></canvas></div></div>
+<div class="card"><h3>Warm leads by club</h3><div class="ch">Non-members who have played at least once</div><div class="cwrap sm"><canvas id="cmpWarm"></canvas></div></div>
+</div>
+<div class="grid g2" style="margin-top:16px">
+<div class="card"><h3>Members vs. total players</h3><div class="ch">Roster size by club</div><div class="cwrap sm"><canvas id="cmpMembers"></canvas></div></div>
+<div class="card"><h3>Cross-club overlap</h3><div class="ch">Players shared between locations</div><div class="cwrap sm"><canvas id="cmpOverlap"></canvas></div></div>
+</div>
+</div>
+
+<h2 id="retH">Retention &amp; Churn</h2>
+<div class="grid g3">
+<div class="card"><h3>Member activity by recency</h3><div class="ch">Members by days since last visit — active to churned</div><div class="cwrap"><canvas id="recency"></canvas></div></div>
+<div class="card"><h3>Retention funnel</h3><div class="ch">Where members stand today</div><div class="cwrap"><canvas id="funnel"></canvas></div></div>
+</div>
+<div class="note" id="retnote"></div>
+
+<h2>Growth &amp; Geography</h2>
+<div class="card"><h3>Monthly sign-ups — last 24 months</h3><div class="ch">Total accounts vs. tagged members</div><div class="cwrap"><canvas id="signups"></canvas></div></div>
+<div class="card" style="margin-top:16px"><h3>Top cities</h3><div class="ch">Player home city</div><div class="cwrap"><canvas id="cities"></canvas></div></div>
+<div class="note"><b>Data note:</b> Each club&rsquo;s &ldquo;All Users Report&rdquo; draws from a shared Picklr user base, so the same player can appear in multiple clubs and &ldquo;visits&rdquo; reflect that club&rsquo;s court check-ins. The Danvers export was missing two NRP columns (not used in any metric).</div>
+
+<footer>The Picklr &middot; Multi-club player insights &middot; Burlington, Danvers, Westbrook</footer>
+</div>
+<script>
+const ALL={"clubs": {"Burlington": {"total": 13678, "members": 4689, "nonmembers": 8989, "total_visits": 120216, "active30": 907, "members_active30": 594, "members_never": 3733, "nm_tried": 3157, "nm_cold": 5832, "mem_recency": {"Active (0-30d)": 594, "Cooling (31-60d)": 77, "At-risk (61-90d)": 48, "Lapsed (91-180d)": 91, "Dormant (181-365d)": 112, "Churned (365d+)": 34, "Never visited": 3733}, "atrisk": 125, "lapsed": 237, "visit_buckets": {"0 visits": 9565, "1-5": 2532, "6-20": 631, "21-50": 308, "51-100": 255, "100+": 387}, "top_players": [{"name": "Li Deng", "visits": 1026, "assoc": "Member", "dupr": 3.644, "last": "Jul 2026"}, {"name": "Burlington MA ENRE Ball Machine #1", "visits": 915, "assoc": "Member", "dupr": null, "last": "Jul 2026"}, {"name": "Tao Fan", "visits": 815, "assoc": "Member", "dupr": 3.7, "last": "Jul 2026"}, {"name": "Glen Ko", "visits": 602, "assoc": "Member", "dupr": 3.571, "last": "Jul 2026"}, {"name": "Vicky M.", "visits": 556, "assoc": "Non-Member", "dupr": 3.838, "last": "May 2026"}, {"name": "Oana Bondoc", "visits": 522, "assoc": "Member", "dupr": null, "last": "Jul 2026"}, {"name": "Rith Peou", "visits": 508, "assoc": "Member", "dupr": 3.957, "last": "Jun 2026"}, {"name": "Ruturaj Pathak", "visits": 504, "assoc": "Member", "dupr": 4.222, "last": "Jul 2026"}, {"name": "Darla Hart", "visits": 502, "assoc": "Member", "dupr": 4.309, "last": "Jul 2026"}, {"name": "Evan HINSHAW", "visits": 491, "assoc": "Non-Member", "dupr": 2.785, "last": "Feb 2026"}, {"name": "Russell Kondaveti", "visits": 484, "assoc": "Member", "dupr": 3.815, "last": "Jun 2026"}, {"name": "Kai Li", "visits": 459, "assoc": "Member", "dupr": 3.648, "last": "Jul 2026"}, {"name": "Grace Jeong", "visits": 432, "assoc": "Member", "dupr": 3.641, "last": "Jul 2026"}, {"name": "Mingshi Dai", "visits": 420, "assoc": "Non-Member", "dupr": 3.736, "last": "Apr 2026"}, {"name": "Jing ma", "visits": 409, "assoc": "Member", "dupr": 3.75, "last": "Jun 2026"}], "dupr": {"Under 3.0": 871, "3.0\u20133.49": 1076, "3.5\u20133.99": 1227, "4.0\u20134.49": 765, "4.5+": 299}, "dupr_rated": 4238, "top_states": [["MA", 3920], ["CO", 690], ["TX", 649], ["AZ", 507], ["PA", 379], ["UT", 370], ["NJ", 352], ["IL", 343], ["NH", 193], ["FL", 187]], "top_cities": [["Lexington", 343], ["Austin", 222], ["Fort Collins", 205], ["Burlington", 192], ["Woburn", 179], ["Boston", 171], ["Arlington", 166], ["Winchester", 160], ["Scottsdale", 125], ["Bedford", 117]], "signup_labels": ["2024-07", "2024-08", "2024-09", "2024-10", "2024-11", "2024-12", "2025-01", "2025-02", "2025-03", "2025-04", "2025-05", "2025-06", "2025-07", "2025-08", "2025-09", "2025-10", "2025-11", "2025-12", "2026-01", "2026-02", "2026-03", "2026-04", "2026-05", "2026-06"], "signup_total": [117, 104, 180, 290, 435, 548, 428, 362, 414, 670, 996, 964, 869, 733, 876, 772, 1023, 803, 704, 391, 188, 145, 244, 185], "signup_member": [55, 51, 101, 163, 221, 239, 161, 156, 156, 186, 276, 255, 232, 263, 380, 254, 352, 181, 184, 109, 21, 17, 22, 25]}, "Danvers": {"total": 9015, "members": 3632, "nonmembers": 5383, "total_visits": 90584, "active30": 905, "members_active30": 673, "members_never": 2596, "nm_tried": 2057, "nm_cold": 3326, "mem_recency": {"Active (0-30d)": 673, "Cooling (31-60d)": 115, "At-risk (61-90d)": 71, "Lapsed (91-180d)": 127, "Dormant (181-365d)": 50, "Churned (365d+)": 0, "Never visited": 2596}, "atrisk": 186, "lapsed": 177, "visit_buckets": {"0 visits": 5922, "1-5": 1583, "6-20": 557, "21-50": 359, "51-100": 298, "100+": 296}, "top_players": [{"name": "Elaine S", "visits": 401, "assoc": "Member", "dupr": null, "last": "Jun 2026"}, {"name": "John Charbonneau", "visits": 392, "assoc": "Member", "dupr": null, "last": "Jun 2026"}, {"name": "S. Cohen", "visits": 392, "assoc": "Non-Member", "dupr": null, "last": "Apr 2026"}, {"name": "Ayann Alimagno", "visits": 388, "assoc": "Member", "dupr": null, "last": "Jun 2026"}, {"name": "Derek Winsor", "visits": 351, "assoc": "Member", "dupr": null, "last": "Jul 2026"}, {"name": "Venus K", "visits": 350, "assoc": "Member", "dupr": 3.315, "last": "Jun 2026"}, {"name": "Teddy E.", "visits": 330, "assoc": "Member", "dupr": 3.747, "last": "Jun 2026"}, {"name": "John Merto", "visits": 319, "assoc": "Member", "dupr": 3.282, "last": "Jun 2026"}, {"name": "Randy Adam", "visits": 314, "assoc": "Member", "dupr": null, "last": "Jun 2026"}, {"name": "Veronique Battier", "visits": 309, "assoc": "Member", "dupr": 3.739, "last": "Jun 2026"}, {"name": "Adrienn Alimagno", "visits": 300, "assoc": "Member", "dupr": null, "last": "Jun 2026"}, {"name": "Rebekah Petronio", "visits": 299, "assoc": "Member", "dupr": 3.382, "last": "Jun 2026"}, {"name": "Jean Hodgin", "visits": 295, "assoc": "Member", "dupr": 2.746, "last": "Jun 2026"}, {"name": "Wilson Ochoa", "visits": 294, "assoc": "Member", "dupr": 3.796, "last": "Jun 2026"}, {"name": "Jim Lombardo", "visits": 290, "assoc": "Member", "dupr": null, "last": "Jun 2026"}], "dupr": {"Under 3.0": 581, "3.0\u20133.49": 736, "3.5\u20133.99": 882, "4.0\u20134.49": 533, "4.5+": 178}, "dupr_rated": 2910, "top_states": [["MA", 3188], ["CO", 485], ["TX", 339], ["AZ", 261], ["IL", 240], ["NJ", 225], ["PA", 217], ["UT", 212], ["NM", 125], ["NH", 121]], "top_cities": [["Beverly", 257], ["Peabody", 213], ["Fort Collins", 203], ["Salem", 165], ["Danvers", 158], ["Austin", 149], ["Marblehead", 125], ["Lynn", 113], ["Albuquerque", 98], ["Reading", 86]], "signup_labels": ["2024-07", "2024-08", "2024-09", "2024-10", "2024-11", "2024-12", "2025-01", "2025-02", "2025-03", "2025-04", "2025-05", "2025-06", "2025-07", "2025-08", "2025-09", "2025-10", "2025-11", "2025-12", "2026-01", "2026-02", "2026-03", "2026-04", "2026-05", "2026-06"], "signup_total": [65, 56, 109, 178, 245, 279, 181, 194, 173, 244, 219, 207, 368, 500, 842, 808, 1071, 736, 713, 460, 207, 162, 154, 121], "signup_member": [38, 35, 78, 120, 169, 183, 113, 111, 106, 118, 126, 122, 148, 256, 401, 248, 335, 147, 148, 103, 22, 15, 10, 10]}, "Westbrook": {"total": 15979, "members": 4519, "nonmembers": 11460, "total_visits": 119295, "active30": 1040, "members_active30": 549, "members_never": 3777, "nm_tried": 4863, "nm_cold": 6597, "mem_recency": {"Active (0-30d)": 549, "Cooling (31-60d)": 59, "At-risk (61-90d)": 23, "Lapsed (91-180d)": 44, "Dormant (181-365d)": 39, "Churned (365d+)": 28, "Never visited": 3777}, "atrisk": 82, "lapsed": 111, "visit_buckets": {"0 visits": 10374, "1-5": 3981, "6-20": 702, "21-50": 334, "51-100": 210, "100+": 378}, "top_players": [{"name": "Brittany Kim (Pine State Pickleball)", "visits": 1531, "assoc": "Member", "dupr": 4.758, "last": "Jun 2026"}, {"name": "Westbrook ERNE-White", "visits": 903, "assoc": "Member", "dupr": null, "last": "Jun 2026"}, {"name": "Doug Bonacum", "visits": 636, "assoc": "Member", "dupr": null, "last": "May 2026"}, {"name": "Callie Chase", "visits": 623, "assoc": "Member", "dupr": 3.756, "last": "Jun 2026"}, {"name": "Bev Jean", "visits": 552, "assoc": "Member", "dupr": null, "last": "Jun 2026"}, {"name": "Westbrook Erne-Black", "visits": 521, "assoc": "Member", "dupr": null, "last": "Jun 2026"}, {"name": "julie sawtelle", "visits": 502, "assoc": "Member", "dupr": null, "last": "Jun 2026"}, {"name": "Zoram Blancas-Ruiz", "visits": 478, "assoc": "Non-Member", "dupr": null, "last": "Jun 2026"}, {"name": "Mac Bennett", "visits": 472, "assoc": "Member", "dupr": 3.823, "last": "Jun 2026"}, {"name": "Jacob Sirois", "visits": 465, "assoc": "Member", "dupr": 3.963, "last": "Jun 2026"}, {"name": "Christina Hattaway", "visits": 463, "assoc": "Member", "dupr": 4.294, "last": "Jun 2026"}, {"name": "Christine Marsh", "visits": 455, "assoc": "Member", "dupr": null, "last": "Jun 2026"}, {"name": "Aaron Smeltzer", "visits": 453, "assoc": "Member", "dupr": 4.072, "last": "Jun 2026"}, {"name": "Sarah Pierson", "visits": 452, "assoc": "Member", "dupr": 3.214, "last": "Jun 2026"}, {"name": "David Chase", "visits": 451, "assoc": "Member", "dupr": 3.828, "last": "Jun 2026"}], "dupr": {"Under 3.0": 770, "3.0\u20133.49": 956, "3.5\u20133.99": 1006, "4.0\u20134.49": 643, "4.5+": 244}, "dupr_rated": 3619, "top_states": [["ME", 4340], ["CO", 688], ["TX", 637], ["MA", 566], ["AZ", 511], ["UT", 380], ["PA", 370], ["IL", 340], ["NJ", 333], ["FL", 223]], "top_cities": [["Portland", 836], ["Falmouth", 309], ["Scarborough", 306], ["Westbrook", 295], ["Austin", 222], ["Gorham", 215], ["Windham", 208], ["South Portland", 206], ["Fort Collins", 205], ["Cape Elizabeth", 138]], "signup_labels": ["2024-07", "2024-08", "2024-09", "2024-10", "2024-11", "2024-12", "2025-01", "2025-02", "2025-03", "2025-04", "2025-05", "2025-06", "2025-07", "2025-08", "2025-09", "2025-10", "2025-11", "2025-12", "2026-01", "2026-02", "2026-03", "2026-04", "2026-05", "2026-06"], "signup_total": [117, 149, 220, 702, 1048, 388, 380, 367, 1054, 812, 1075, 1016, 925, 694, 784, 672, 1030, 937, 884, 566, 322, 233, 272, 179], "signup_member": [53, 55, 102, 160, 344, 164, 146, 166, 236, 176, 262, 229, 215, 226, 325, 225, 333, 171, 172, 111, 7, 11, 15, 11]}}, "network": {"total": 38672, "members": 12840, "nonmembers": 25832, "total_visits": 330095, "active30": 2852, "members_active30": 1816, "members_never": 10106, "nm_tried": 10077, "nm_cold": 15755, "dupr_rated": 10767, "atrisk": 393, "lapsed": 525, "mem_recency": {"Active (0-30d)": 1816, "Cooling (31-60d)": 251, "At-risk (61-90d)": 142, "Lapsed (91-180d)": 262, "Dormant (181-365d)": 201, "Churned (365d+)": 62, "Never visited": 10106}, "visit_buckets": {"0 visits": 25861, "1-5": 8096, "6-20": 1890, "21-50": 1001, "51-100": 763, "100+": 1061}, "dupr": {"Under 3.0": 2222, "3.0\u20133.49": 2768, "3.5\u20133.99": 3115, "4.0\u20134.49": 1941, "4.5+": 721}, "signup_labels": ["2024-07", "2024-08", "2024-09", "2024-10", "2024-11", "2024-12", "2025-01", "2025-02", "2025-03", "2025-04", "2025-05", "2025-06", "2025-07", "2025-08", "2025-09", "2025-10", "2025-11", "2025-12", "2026-01", "2026-02", "2026-03", "2026-04", "2026-05", "2026-06"], "signup_total": [299, 309, 509, 1170, 1728, 1215, 989, 923, 1641, 1726, 2290, 2187, 2162, 1927, 2502, 2252, 3124, 2476, 2301, 1417, 717, 540, 670, 485], "signup_member": [146, 141, 281, 443, 734, 586, 420, 433, 498, 480, 664, 606, 595, 745, 1106, 727, 1020, 499, 504, 323, 50, 43, 47, 46], "top_players": [{"name": "Brittany Kim (Pine State Pickleball)", "visits": 1531, "assoc": "Member", "dupr": 4.758, "last": "Jun 2026", "club": "Westbrook"}, {"name": "Li Deng", "visits": 1026, "assoc": "Member", "dupr": 3.644, "last": "Jul 2026", "club": "Burlington"}, {"name": "Burlington MA ENRE Ball Machine #1", "visits": 915, "assoc": "Member", "dupr": null, "last": "Jul 2026", "club": "Burlington"}, {"name": "Westbrook ERNE-White", "visits": 903, "assoc": "Member", "dupr": null, "last": "Jun 2026", "club": "Westbrook"}, {"name": "Tao Fan", "visits": 815, "assoc": "Member", "dupr": 3.7, "last": "Jul 2026", "club": "Burlington"}, {"name": "Doug Bonacum", "visits": 636, "assoc": "Member", "dupr": null, "last": "May 2026", "club": "Westbrook"}, {"name": "Callie Chase", "visits": 623, "assoc": "Member", "dupr": 3.756, "last": "Jun 2026", "club": "Westbrook"}, {"name": "Glen Ko", "visits": 602, "assoc": "Member", "dupr": 3.571, "last": "Jul 2026", "club": "Burlington"}, {"name": "Vicky M.", "visits": 556, "assoc": "Non-Member", "dupr": 3.838, "last": "May 2026", "club": "Burlington"}, {"name": "Bev Jean", "visits": 552, "assoc": "Member", "dupr": null, "last": "Jun 2026", "club": "Westbrook"}, {"name": "Oana Bondoc", "visits": 522, "assoc": "Member", "dupr": null, "last": "Jul 2026", "club": "Burlington"}, {"name": "Westbrook Erne-Black", "visits": 521, "assoc": "Member", "dupr": null, "last": "Jun 2026", "club": "Westbrook"}, {"name": "Rith Peou", "visits": 508, "assoc": "Member", "dupr": 3.957, "last": "Jun 2026", "club": "Burlington"}, {"name": "Ruturaj Pathak", "visits": 504, "assoc": "Member", "dupr": 4.222, "last": "Jul 2026", "club": "Burlington"}, {"name": "Darla Hart", "visits": 502, "assoc": "Member", "dupr": 4.309, "last": "Jul 2026", "club": "Burlington"}], "top_states": [["MA", 7674], ["ME", 4340], ["CO", 1863], ["TX", 1625], ["AZ", 1279], ["PA", 966], ["UT", 962], ["IL", 923], ["NJ", 910], ["FL", 410]], "top_cities": [["Portland", 836], ["Fort Collins", 613], ["Austin", 593], ["Lexington", 343], ["Falmouth", 309], ["Scarborough", 306], ["Westbrook", 295], ["Beverly", 257], ["Gorham", 215], ["Peabody", 213]], "unique_emails": 23070, "multi_club_players": 9298, "overlap_pairs": [["Burlington + Danvers + Westbrook", 4853], ["Burlington + Westbrook", 3217], ["Burlington + Danvers", 1194], ["Danvers + Westbrook", 34]]}, "club_order": ["Burlington", "Danvers", "Westbrook"], "comparison": [{"club": "Burlington", "total": 13678, "members": 4689, "active30": 594, "active_rate": 12.7, "never": 3733, "never_rate": 79.6, "atrisk": 125, "warm": 3157, "visits": 120216}, {"club": "Danvers", "total": 9015, "members": 3632, "active30": 673, "active_rate": 18.5, "never": 2596, "never_rate": 71.5, "atrisk": 186, "warm": 2057, "visits": 90584}, {"club": "Westbrook", "total": 15979, "members": 4519, "active30": 549, "active_rate": 12.1, "never": 3777, "never_rate": 83.6, "atrisk": 82, "warm": 4863, "visits": 119295}], "generated": "June 23, 2026"};
+const C={green:'#3fb950',lime:'#7ee787',yellow:'#e3b341',orange:'#f0883e',red:'#f85149',blue:'#58a6ff',purple:'#bc8cff',teal:'#39c5cf',mut:'#8b97a7'};
+const CLUBCOL={Burlington:C.blue,Danvers:C.orange,Westbrook:C.teal};
+Chart.defaults.color='#8b97a7';Chart.defaults.font.family="-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif";Chart.defaults.borderColor='#283142';
+const fmt=n=>Math.round(n).toLocaleString();const pct=(a,b)=>b?(100*a/b).toFixed(1)+'%':'0%';
+const order=ALL.club_order;
+let charts={};let current='network';
+function destroyAll(){Object.values(charts).forEach(c=>c&&c.destroy());charts={};}
+
+// tabs
+const tabNames=[['network','All Clubs'],...order.map(c=>[c,c])];
+document.getElementById('tabs').innerHTML=tabNames.map(([k,l])=>`<button class="tab${k==='network'?' active':''}" data-k="${k}">${l}</button>`).join('');
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));t.classList.add('active');render(t.dataset.k);});
+
+function dataFor(k){return k==='network'?ALL.network:ALL.clubs[k];}
+
+function render(k){
+ current=k;destroyAll();
+ const D=dataFor(k);
+ const isNet=k==='network';
+ document.getElementById('scope').textContent=isNet?'network view (3 clubs)':k+' only';
+ document.getElementById('compSection').classList.toggle('hide',!isNet);
+ // KPIs
+ let kpis;
+ if(isNet){
+  kpis=[
+   {v:fmt(ALL.network.unique_emails),l:'Unique players',d:'<span class="warn">'+fmt(ALL.network.total)+' rows across clubs</span>'},
+   {v:fmt(D.members),l:'Member rows (3 clubs)',d:''},
+   {v:fmt(D.members_active30),l:'Active members (30d)',d:'<span class="down">'+pct(D.members_active30,D.members)+' of members</span>'},
+   {v:fmt(D.total_visits),l:'Lifetime visits',d:'<span class="up">across all clubs</span>'},
+   {v:fmt(D.nm_tried),l:'Warm leads',d:'<span class="up">played, not joined</span>'},
+   {v:fmt(ALL.network.multi_club_players),l:'Multi-club players',d:'<span class="warn">'+pct(ALL.network.multi_club_players,ALL.network.unique_emails)+' of unique</span>'},
+  ];
+ }else{
+  kpis=[
+   {v:fmt(D.total),l:'Total players',d:''},
+   {v:fmt(D.members),l:'Members',d:'<span class="warn">'+pct(D.members,D.total)+' of players</span>'},
+   {v:fmt(D.members_active30),l:'Active members (30d)',d:'<span class="down">'+pct(D.members_active30,D.members)+' of members</span>'},
+   {v:fmt(D.total_visits),l:'Lifetime visits',d:'<span class="up">avg '+(D.total_visits/D.total).toFixed(1)+'/player</span>'},
+   {v:fmt(D.nm_tried),l:'Warm leads',d:'<span class="up">played, not joined</span>'},
+   {v:fmt(D.members_never),l:'Members, 0 visits',d:'<span class="down">'+pct(D.members_never,D.members)+' of members</span>'},
+  ];
+ }
+ document.getElementById('kpis').innerHTML=kpis.map(x=>`<div class="kpi"><div class="v">${x.v}</div><div class="l">${x.l}</div>${x.d?`<div class="d">${x.d}</div>`:''}</div>`).join('');
+
+ if(isNet) renderComparison();
+
+ // Recency doughnut
+ const rec=D.mem_recency;
+ charts.recency=new Chart(recency,{type:'bar',data:{labels:Object.keys(rec),datasets:[{data:Object.values(rec),backgroundColor:[C.green,C.lime,C.yellow,C.orange,C.red,'#8b3a3a',C.mut],borderRadius:5,borderSkipped:false}]},options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>fmt(c.raw)+' members ('+pct(c.raw,D.members)+')'}}},scales:{y:{grid:{color:'#1f2630'},title:{display:true,text:'members',color:C.mut,font:{size:10}}},x:{grid:{display:false},ticks:{font:{size:10},maxRotation:35,minRotation:35}}}}});
+ // Funnel
+ const a=rec['Active (0-30d)'],cool=rec['Cooling (31-60d)']+rec['At-risk (61-90d)'],lap=rec['Lapsed (91-180d)']+rec['Dormant (181-365d)']+rec['Churned (365d+)'],nev=rec['Never visited'];
+ charts.funnel=new Chart(funnel,{type:'bar',data:{labels:['Active (≤30d)','At-risk (31-90d)','Lapsed (>90d)','Never visited'],datasets:[{data:[a,cool,lap,nev],backgroundColor:[C.green,C.yellow,C.red,C.mut],borderRadius:5}]},options:{indexAxis:'y',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>fmt(c.raw)+' members'}}},scales:{x:{grid:{color:'#1f2630'}},y:{grid:{display:false}}}}});
+ document.getElementById('retnote').innerHTML='<b>Reading the funnel:</b> '+fmt(a)+' active, '+fmt(cool)+' at-risk (reachable with a nudge), '+fmt(lap)+' lapsed >90 days, and '+fmt(nev)+' with no recorded visit.';
+
+ // Signups
+ charts.signups=new Chart(signups,{type:'line',data:{labels:D.signup_labels,datasets:[
+  {label:'Total sign-ups',data:D.signup_total,borderColor:C.blue,backgroundColor:'rgba(88,166,255,.12)',fill:true,tension:.3,pointRadius:2},
+  {label:'New members',data:D.signup_member,borderColor:C.green,backgroundColor:'rgba(63,185,80,.10)',fill:true,tension:.3,pointRadius:2}]},
+  options:{plugins:{legend:{position:'top',labels:{boxWidth:12,font:{size:11}}}},scales:{y:{grid:{color:'#1f2630'},beginAtZero:true},x:{grid:{display:false},ticks:{font:{size:9.5},maxRotation:60,minRotation:60}}}}});
+ // States & cities
+ charts.cities=new Chart(cities,{type:'bar',data:{labels:D.top_cities.map(x=>x[0]),datasets:[{data:D.top_cities.map(x=>x[1]),backgroundColor:C.orange,borderRadius:4}]},options:{indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{grid:{color:'#1f2630'}},y:{grid:{display:false},ticks:{font:{size:11}}}}}});
+}
+
+function renderComparison(){
+ const comp=ALL.comparison;
+ document.querySelector('#scoretbl tbody').innerHTML=comp.map(c=>`<tr><td><span class="tag club">${c.club}</span></td><td style="text-align:right" class="bar">${fmt(c.total)}</td><td style="text-align:right" class="bar">${fmt(c.members)}</td><td style="text-align:right" class="bar">${fmt(c.active30)}</td><td style="text-align:right"><b style="color:${c.active_rate>15?'var(--green)':'var(--yellow)'}">${c.active_rate}%</b></td><td style="text-align:right" class="bar" style="color:var(--red)">${fmt(c.never)} <span style="color:var(--mut);font-size:11px">(${c.never_rate}%)</span></td><td style="text-align:right" class="bar">${fmt(c.warm)}</td><td style="text-align:right" class="bar">${fmt(c.visits)}</td></tr>`).join('');
+ const labels=comp.map(c=>c.club);const cols=labels.map(l=>CLUBCOL[l]);
+ charts.cmpActive=new Chart(cmpActive,{type:'bar',data:{labels,datasets:[{data:comp.map(c=>c.active_rate),backgroundColor:cols,borderRadius:5}]},options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.raw+'% active'}}},scales:{y:{grid:{color:'#1f2630'},ticks:{callback:v=>v+'%'}},x:{grid:{display:false}}}}});
+ charts.cmpWarm=new Chart(cmpWarm,{type:'bar',data:{labels,datasets:[{data:comp.map(c=>c.warm),backgroundColor:cols,borderRadius:5}]},options:{plugins:{legend:{display:false}},scales:{y:{grid:{color:'#1f2630'}},x:{grid:{display:false}}}}});
+ charts.cmpMembers=new Chart(cmpMembers,{type:'bar',data:{labels,datasets:[{label:'Members',data:comp.map(c=>c.members),backgroundColor:cols,borderRadius:5},{label:'Total players',data:comp.map(c=>c.total),backgroundColor:'rgba(139,151,167,.25)',borderRadius:5}]},options:{plugins:{legend:{position:'top',labels:{boxWidth:11,font:{size:10.5}}}},scales:{y:{grid:{color:'#1f2630'}},x:{grid:{display:false}}}}});
+ const ov=ALL.network.overlap_pairs;
+ charts.cmpOverlap=new Chart(cmpOverlap,{type:'bar',data:{labels:ov.map(x=>x[0]),datasets:[{data:ov.map(x=>x[1]),backgroundColor:C.purple,borderRadius:4}]},options:{indexAxis:'y',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>fmt(c.raw)+' shared players'}}},scales:{x:{grid:{color:'#1f2630'}},y:{grid:{display:false},ticks:{font:{size:10.5}}}}}});
+}
+render('network');
+</script></body></html>
